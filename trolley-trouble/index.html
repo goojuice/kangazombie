@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="../xmas/kz-xmas.js"></script><!-- kzx: does nothing unless ?christmas=1 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Trolley Trouble</title>
@@ -135,6 +136,10 @@ const THEMES = [
     plant: '#6fa644', centreName: 'HARBOUR MARKETS FRESH' }
 ];
 /* Supermarket sections (kept under the old SHOPS name so the shared API still works). */
+if (window.KZX) {
+  Object.assign(THEMES[0], { trolley: '#e3202c', trolley2: '#a80f19', sky0: '#0d2a5c', sky1: '#a9d4f5', floor: '#fff6f2', floor2: '#f2b9bd' });
+  Object.assign(THEMES[1], { trolley: '#1f9d47', trolley2: '#14703a', sky0: '#7a1228', sky1: '#ffd9c8', floor: '#f6fff8', floor2: '#bfe3c8' });
+}
 const SHOPS = [
   { id: 'bakery',   name: 'Bakery',          short: 'Bakery',      col: '#f6c95c', col2: '#d99a2b' },
   { id: 'frozen',   name: 'Frozen',          short: 'Frozen',      col: '#9fe0f8', col2: '#3f9fd4' },
@@ -970,7 +975,7 @@ function drawWorld() {
     rr(p.x - 110, p.y - 15, 220, 30, 12); olFill('#ffe11a', 3);
     ctx.globalAlpha = 1; txt('CHECK OUT HERE!', p.x, p.y, 16, OL);
   }
-  if (LEVELS[G.level] && LEVELS[G.level].xmas) drawXmasBits();
+  if ((LEVELS[G.level] && LEVELS[G.level].xmas) || window.KZX) drawXmasBits();
   if (LEVELS[G.level] && LEVELS[G.level].rain) drawRain();
 }
 function drawGuide() {
@@ -1099,6 +1104,7 @@ function drawQueues() {
       shadowAt(v.x, v.y + 8, 10, 0.2);
       rr(v.x - 8, v.y - 8, 16, 16, 5); olFill(cols[(ln.i * 2 + k) % cols.length], 2.5);
       circ(v.x, v.y - 17, 7); olFill('#f4c9a3', 2.5);
+      if (window.KZX) KZX.hatFor(ctx, ln.i + ':' + k, v.x, v.y - 23, 15);
     }
     const b = worldToView(ln.x, ln.y - 110);
     const isShort = short.includes(ln.i);
@@ -1185,6 +1191,7 @@ function drawTrolley(t) {
   circ(-28, -28, 8); olFill('#f4c9a3', 3);
   ctx.fillStyle = '#2b1a0e'; ctx.beginPath(); ctx.ellipse(-28, -33, 8, 5, 0, Math.PI, 0); ctx.fill();
   rr(-34, -20, 12, 14, 4); olFill('#2c5aa0', 3);
+  if (window.KZX) KZX.hatFor(ctx, 'pusher', -28, -35, 19);
   // blink when invuln
   if (t.inv > 0 && Math.floor(G.t * 10) % 2) ctx.globalAlpha = 0.4;
   ctx.restore();
@@ -1203,6 +1210,7 @@ function drawShopper(s) {
     olFill('#4da3ff', 2);
     ctx.strokeStyle = OL; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(0, 4); ctx.stroke();
   }
+  if (window.KZX && !s.umb) KZX.hatFor(ctx, s, 0, -28, 21);
   ctx.restore();
 }
 function drawIbis(b) {
@@ -1225,6 +1233,7 @@ function drawIbis(b) {
   // long down-curved beak
   ctx.fillStyle = '#d48a2a'; ctx.beginPath(); ctx.moveTo(20, -26); ctx.quadraticCurveTo(32, -22, 30, -16); ctx.quadraticCurveTo(24, -22, 20, -24); ctx.closePath(); ctx.fill(); ctx.strokeStyle = OL; ctx.lineWidth = 2; ctx.stroke();
   circ(14, -27, 1.6); ctx.fillStyle = '#fff'; ctx.fill();
+  if (window.KZX) KZX.hatFor(ctx, b, 15, -32, 17);
   // stolen item in the beak
   if (b.item) drawItemIcon(b.item.id, 28, -18, 0.7);
   ctx.restore();

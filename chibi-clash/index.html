@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8">
+<script src="../xmas/kz-xmas.js"></script><!-- kzx: does nothing unless ?christmas=1 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Chibi Clash! (test)</title>
@@ -150,6 +151,11 @@ const THEMES = [
   { id: 'clouds', name: 'Candy Cloud Arena', art: 'clouds', sky: ['#8fd8ff', '#e9f8ff'], floor: ['#ffffff', '#d7c8ff'], line: '#9c88d8',
     particles: { kind: 'bubble', color: '#ffffff', n: 18 }, fightWords: ['BOING!', 'SWEET!', 'SQUISH!'], pitch: 1.15 },
 ];
+if (window.KZX) THEMES.forEach((t, i) => Object.assign(t, [
+  { sky: ['#0d2a5c', '#8fc3ea'], floor: ['#ffffff', '#cfe6fb'], line: '#7aa8d0', particles: { kind: 'bubble', color: '#ffffff', n: 30 } },
+  { sky: ['#06231a', '#b3162a'], floor: ['#2f8a5a', '#17603c'], line: '#0b3d2a' },
+  { sky: ['#b3162a', '#ffd9dc'], floor: ['#ffffff', '#c9f0d4'], line: '#c9141f' }
+][i % 3]));
 
 /* ---------------------------------------------------------------- state */
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
@@ -527,7 +533,9 @@ function drawFighter(f) {
   ctx.fillStyle = '#0003'; ctx.beginPath(); ctx.ellipse(f.x, CONFIG.ground + 4, f.def.w * .7 * clamp(1 - (CONFIG.ground - f.y) / 400, .3, 1), 8, 0, 0, 6.283); ctx.fill();
   ctx.save(); ctx.translate(f.x, f.y + yo); ctx.rotate(rot); ctx.scale(f.facing * sx, sy);
   if (f.blocking) { ctx.save(); ctx.globalAlpha = .45; ctx.fillStyle = '#9fe8ff'; ctx.beginPath(); ctx.ellipse(f.def.w * .7, -f.def.h * .5 * (f.crouch ? .6 : 1), 14, f.def.h * .5, 0, 0, 6.283); ctx.fill(); ctx.restore(); }
-  DRAWERS[f.def.drawer](f, f.pal, ps); ctx.restore();
+  DRAWERS[f.def.drawer](f, f.pal, ps);
+  if (window.KZX) { const fox = f.def.drawer === 'fox'; KZX.hatFor(ctx, f.def, fox ? 8 : 0, fox ? -f.def.h - 8 : -80, fox ? 44 : 58); }
+  ctx.restore();
   if (f.state === 'ko' || f.state === 'hitstun' && f.stun > .5) { for (let k = 0; k < 3; k++) { const a = G.clock * 4 + k * 2.1; ctx.fillStyle = '#ffe14d'; ctx.font = '22px sans-serif'; ctx.fillText('★', f.x + Math.cos(a) * 34 - 8, f.y - f.def.h - 10 + Math.sin(a) * 8 + (f.state === 'ko' ? 60 : 0)); } }
   if (f.sayT > 0 && f.say) bubble(f.x, f.y - f.def.h - (f.def.drawer === 'fox' ? 60 : 30), f.say);
 }

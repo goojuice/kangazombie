@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="../xmas/kz-xmas.js"></script><!-- kzx: does nothing unless ?christmas=1 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Dino Feed Me</title>
@@ -108,6 +109,10 @@ const THEMES = [
   { id: 'lawn', name: 'Sunny Lawn', sky0: '#8ec8ff', sky1: '#d7eefe', ground: '#7ec86a', ground2: '#5aa83b' },
   { id: 'dusk', name: 'Golden Dusk', sky0: '#f6b06a', sky1: '#ffe4b0', ground: '#8bb85a', ground2: '#5e8a32' }
 ];
+if (window.KZX) {
+  Object.assign(THEMES[0], { sky0: '#0d2a5c', sky1: '#a9d4f5', ground: '#f4faff', ground2: '#c4def5' });
+  Object.assign(THEMES[1], { sky0: '#7a1228', sky1: '#ffd9c8', ground: '#2f8a5a', ground2: '#17603c' });
+}
 const FOODS = {
   sausage:        { name: 'Sausage',        ok: true,  cols: ['#c45c48', '#8a3a30'] },
   'fairy-bread':  { name: 'Fairy bread',    ok: true,  cols: ['#fff4d6', '#ff6b9a'] },
@@ -525,6 +530,7 @@ function drawDino(d) {
   circ(-108, -30, 8); olFill('#fff', 2); circ(-110, -30, 3.5); olFill(OL, 1);
   // horn
   ctx.beginPath(); ctx.moveTo(-96, -46); ctx.lineTo(-90, -66); ctx.lineTo(-82, -46); olFill(c.horn, 2);
+  if (window.KZX) KZX.hatFor(ctx, 'pip', -105, -45, 42);
   ctx.restore();
 }
 function drawTitleDino() {

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="../xmas/kz-xmas.js"></script><!-- kzx: does nothing unless ?christmas=1 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Car Park Chaos</title>
@@ -137,6 +138,10 @@ const THEMES = [
     car: '#3ec6c9', car2: '#1e8f9a', sky0: '#8ed0e8', sky1: '#e8f4fa', grass: '#8bc45a', grass2: '#6fa644',
     uniform: '#0e6b5c', schoolName: 'HARBOUR SCHOOL' }
 ];
+if (window.KZX) {
+  Object.assign(THEMES[0], { brick: '#c9141f', brick2: '#a80f19', trim: '#ffd23f', roof: '#f4faff', sky0: '#0d2a5c', sky1: '#a9d4f5', grass: '#eef7ff', grass2: '#c4def5' });
+  Object.assign(THEMES[1], { brick: '#1f7a40', brick2: '#186334', trim: '#ffd23f', roof: '#f4faff', sky0: '#7a1228', sky1: '#ffd9c8', grass: '#f6fbff', grass2: '#cfe3f3' });
+}
 const CAR_COLS = [['#ff5a6a','#d43548'],['#4da3ff','#2b74d4'],['#7be36b','#3fae2a'],['#ff9f1c','#e07800'],
   ['#c9a0ff','#8a62d4'],['#fff4d6','#d0c4a0'],['#ff7ad9','#d44ca8'],['#8bd4c8','#4ea396']];
 
@@ -1069,6 +1074,7 @@ function drawCar(x, y, a, col, col2, player, sc, c) {
     circ(0, -18, 4); olFill('#ff5a6a', 2);
     ctx.restore();
   }
+  if (window.KZX) { ctx.save(); ctx.rotate(-a); KZX.hatFor(ctx, player ? 'playerCar' : (c || col), 0, 3, player ? 22 : 17); ctx.restore(); }
   ctx.restore();
 }
 function drawKid(k) {
@@ -1082,8 +1088,10 @@ function drawKid(k) {
   rr(-8, -12, 16, 18, 5); olFill(k.bib ? '#ff5a6a' : k.col, 3);
   if (k.bib) txt('1', 0, -4, 8, '#fff');
   rr(-13, -12, 8, 12, 3); olFill(k.pack, 2.5);
+  if (window.KZX) KZX.elfEars(ctx, 0, -22, 9, k.skin);
   circ(0, -22, 10); olFill(k.skin, 3);
   ctx.fillStyle = k.hair; ctx.beginPath(); ctx.ellipse(0, -28, 10, 6, 0, Math.PI, 0); ctx.fill();
+  if (window.KZX) KZX.elfHat(ctx, k, 0, -29, 21);
   const blink = (k.blink % 3.2) > 3.0;
   if (blink) { ctx.strokeStyle = OL; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-4, -22); ctx.lineTo(-1, -22); ctx.moveTo(1, -22); ctx.lineTo(4, -22); ctx.stroke(); }
   else { circ(-3, -22, 1.6); ctx.fillStyle = OL; ctx.fill(); circ(3, -22, 1.6); ctx.fill(); }
@@ -1149,6 +1157,7 @@ function drawKaren(k) {
   ctx.beginPath(); ctx.moveTo(-0.5, -22); ctx.lineTo(0.5, -22); ctx.stroke();
   circ(-4, -22, 1.2); ctx.fillStyle = OL; ctx.fill(); circ(4, -22, 1.2); ctx.fill();
   drawWagFinger('#f4c9a3', talking);
+  if (window.KZX) KZX.hatFor(ctx, k, 0, -31, 24);
   ctx.restore();
   if (talking) drawBubble(k.x, k.y, KAREN_LINES[k.lineI] || KAREN_LINES[0], '#2c5aa0');
 }
@@ -1170,6 +1179,7 @@ function drawMum(m) {
   ctx.fillStyle = '#ff8aa0'; circ(-6, -18, 1.6); ctx.fill(); circ(6, -18, 1.6); ctx.fill();
   ctx.beginPath(); ctx.arc(0, -19, 3.6, 0.2, Math.PI - 0.2); ctx.strokeStyle = OL; ctx.lineWidth = 1.6; ctx.stroke();
   drawWagFinger('#e0a070', talking);
+  if (window.KZX) KZX.hatFor(ctx, m, 0, -31, 24);
   ctx.restore();
   if (talking) drawBubble(m.x, m.y, MUM_LINES[m.lineI] || MUM_LINES[0], '#a33d62');
 }

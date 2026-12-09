@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="../xmas/kz-xmas.js"></script><!-- kzx: does nothing unless ?christmas=1 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Tour de Toss</title>
@@ -104,6 +105,10 @@ const THEMES = [
   { id: 'outback', name: 'Outback', sky: ['#ff9f5a', '#ffe0a6'], hill: '#d96a2b', hill2: '#b8501c', road: '#6b5a50', verge: '#e8a23c',
     jerseys: ['#2f8fe0', '#7be36b', '#ff4d6d', '#ffffff', '#b07cff', '#1fb5a8'], skin: '#b07a4a', rider: 'roo' }
 ];
+if (window.KZX) {
+  Object.assign(THEMES[0], { sky: ['#0d2a5c', '#a9d4f5'], hill: '#ffffff', hill2: '#2f8a5a', road: '#8f2433', verge: '#eef7ff', jerseys: ['#e3202c', '#1f9d47', '#e3202c', '#1f9d47', '#ffd23f', '#ffffff'] });
+  Object.assign(THEMES[1], { sky: ['#7a1228', '#ffc9a8'], hill: '#2f8a5a', hill2: '#17603c', road: '#5d3a40', verge: '#f6eee4', jerseys: ['#1f9d47', '#e3202c', '#ffd23f', '#ffffff', '#1f9d47', '#e3202c'], skin: '#a8672f' });
+}
 
 /* ad / portal seams (playbook #34): a portal SDK can hook these later. Nothing is sent anywhere. */
 const hook = name => { try { window.kzHooks && window.kzHooks[name] && window.kzHooks[name](); } catch (e) {} };
@@ -483,7 +488,7 @@ function drawScene() {
   // road
   const rg = ctx.createLinearGradient(0, L.roadTop, 0, L.roadBot); rg.addColorStop(0, shade(th.road, -0.12)); rg.addColorStop(1, shade(th.road, 0.08));
   ctx.fillStyle = rg; ctx.fillRect(0, L.roadTop, W, L.roadBot - L.roadTop);
-  ctx.globalAlpha = 0.18; txt(th.id === 'outback' ? 'GO ROOS!' : 'ALLEZ!', W * 0.3, (L.lanes[0] + L.lanes[1]) / 2, 40 * depth(L.lanes[1]), '#fff'); ctx.globalAlpha = 1;
+  ctx.globalAlpha = 0.18; txt(th.id === 'outback' ? (window.KZX ? 'GO REINDEER!' : 'GO ROOS!') : 'ALLEZ!', W * 0.3, (L.lanes[0] + L.lanes[1]) / 2, 40 * depth(L.lanes[1]), '#fff'); ctx.globalAlpha = 1;
   ctx.fillStyle = 'rgba(255,255,255,.75)';
   for (const f of [0.35, 0.65]) { const y = L.roadTop + (L.roadBot - L.roadTop) * f; for (let x = 10; x < W; x += 70) ctx.fillRect(x, y - 2, 36, 4); }
   // kerbs
@@ -566,8 +571,13 @@ function drawHead(x, y, r) {
   if (roo) { ctx.beginPath(); ctx.ellipse(6, -14, 4, 10, 0.3, 0, 7); olFill(th.skin, 3); ctx.beginPath(); ctx.ellipse(-12, 3, 10, 6, 0.1, 0, 7); olFill(th.skin, 3); circ(-20, 1, 2.5); ctx.fillStyle = OL; ctx.fill(); }
   circ(0, 0, 11); olFill(th.skin, 3.5);
   // aero helmet in jersey colour
+  if (window.KZX) {
+    if (roo) { KZX.antlers(ctx, 2, -9, 15); KZX.redNose(ctx, -22, 1, 4.5); KZX.hatFor(ctx, r, 0, -9, 18); }
+    else { KZX.elfEars(ctx, 2, 1, 8, th.skin); KZX.elfHat(ctx, r, 0, -6, 24); }
+  } else {
   ctx.beginPath(); ctx.moveTo(-12, -2); ctx.quadraticCurveTo(-10, -16, 4, -15); ctx.quadraticCurveTo(16, -12, 18, -2); ctx.lineTo(-12, -2); ctx.closePath(); olFill(r.yellow ? '#ffe11a' : r.jersey, 3);
   ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(-4, -13, 10, 3);
+  }
   // eye + expression
   circ(-6, 2, 4.2); olFill('#fff', 2); circ(-7.5, 2.5, 2); ctx.fillStyle = OL; ctx.fill();
   ctx.strokeStyle = OL; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.beginPath();
@@ -647,6 +657,7 @@ function drawPlayer() {   // the kid on the verge, seen from behind, with a vegg
   olLine([[-14, -58], [-22, -36]], th.id === 'outback' ? '#b07a4a' : '#ffcf9e', 7);
   circ(0, -76, 15); olFill('#6b3e1f', 4);
   ctx.beginPath(); ctx.arc(0, -79, 15, Math.PI, 0); ctx.closePath(); olFill('#3ec5ff', 3.5); ctx.beginPath(); ctx.roundRect(-10, -72, 20, 6, 3); olFill('#2f8fe0', 2.5);
+  if (window.KZX) KZX.hatFor(ctx, 'player', 0, -86, 34);
   ctx.restore();
 }
 function drawHUD() {

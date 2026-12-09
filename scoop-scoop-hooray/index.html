@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="../xmas/kz-xmas.js"></script><!-- kzx: does nothing unless ?christmas=1 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Scoop Scoop Hooray!</title>
@@ -121,6 +122,10 @@ const littleKidsSet = v => { try { localStorage.setItem('kzArcade.littleKids', v
 
 /* ----------------------------- state ----------------------------- */
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+if (window.KZX) {
+  Object.assign(THEMES[0], { tile: '#d9545c', tile2: '#cf4650', grout: '#e9a0a5', grass: '#f4faff', grass2: '#cfe6fb', fence: '#1f9d47' });
+  Object.assign(THEMES[1], { tile: '#2f8a5a', tile2: '#267a4e', grout: '#f6eee4', grass: '#ffffff', grass2: '#d4ecff', fence: '#c9141f' });
+}
 const G = {
   phase: 'title', paused: false, sound: store.get('sound', true), themeIx: store.get('theme', 0) % THEMES.length,
   littleKids: littleKidsGet(), best: store.get('best', 0),
@@ -588,6 +593,12 @@ function drawChook(c) {
   ctx.save(); ctx.translate(c.x, c.y - hop); ctx.scale(s * f, s);
   const sq = c.squash, plop = c.state === 'plop' ? Math.min(1, c.st / 0.3) : 0;
   ctx.scale(1 + 0.15 * sq + 0.08 * plop, 1 - 0.18 * sq - 0.1 * plop);
+  if (window.KZX) {   // Christmas: gingerbread man instead of a chook
+    KZX.gingerbread(ctx, { key: c, walk, peck: c.peckK || 0, open: c.state === 'hop' || c.hic > 0, blink: c.state === 'plop' || Math.sin(G.t * 1.3 + c.bob * 3) > 0.985, rooster: c.rooster, t: G.t, flap: c.state === 'hop' });
+    ctx.restore();
+    if (c.state === 'plop') { const k = Math.sin(Math.min(1, c.st / 0.42) * Math.PI); ctx.save(); ctx.globalAlpha = k; txt('!', c.x, c.y - 70 * s, 22, '#fff'); ctx.restore(); }
+    return;
+  }
   // legs
   const lc = '#ff9f1c';
   olLine([[-5, -10], [-5 + walk * 5, 0]], lc, 3.5, 2); olLine([[5, -10], [5 - walk * 5, 0]], lc, 3.5, 2);

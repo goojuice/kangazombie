@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="../xmas/kz-xmas.js"></script><!-- kzx: does nothing unless ?christmas=1 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <!-- kz-ios-no-zoom: stop iOS Safari double-tap / pinch zoom. iOS ignores user-scalable=no. Canonical: /workspace/gaming/ios-no-zoom-snippet.html -->
 <style id="kz-ios-no-zoom-css">
@@ -664,7 +665,7 @@
 
   function drawBg() {
     const fl = floorY();
-    const bands = ["#2a1458", "#c43b7a", "#ff6b4a", "#ffb347"];
+    const bands = window.KZX ? ["#06231a", "#14633c", "#8f1526", "#e3202c"] : ["#2a1458", "#c43b7a", "#ff6b4a", "#ffb347"];
     const bh = fl / bands.length;
     for (let i = 0; i < bands.length; i++) {
       ctx.fillStyle = bands[i];
@@ -676,10 +677,10 @@
     ctx.fill();
     setInk(3);
     ctx.stroke();
-    ctx.fillStyle = "#1a0a2e";
+    ctx.fillStyle = window.KZX ? "#eef7ff" : "#1a0a2e";
     ctx.fillRect(0, fl, W, H - fl);
     const vpX = W * 0.5;
-    ctx.strokeStyle = "#ff2d8a";
+    ctx.strokeStyle = window.KZX ? "#e3202c" : "#ff2d8a";
     ctx.lineWidth = 2;
     ctx.beginPath();
     for (let i = -5; i <= 5; i++) {
@@ -687,7 +688,7 @@
       ctx.lineTo(vpX + i * W * 0.22, H + 4);
     }
     ctx.stroke();
-    ctx.strokeStyle = "#00d0e8";
+    ctx.strokeStyle = window.KZX ? "#1f9d47" : "#00d0e8";
     for (let i = 1; i <= 4; i++) {
       const tt = i / 4;
       const y = fl + (H - fl) * tt * tt;
@@ -1083,6 +1084,7 @@
     }
 
     drawBand(hx, hy, S, inkW, pal);
+    if (window.KZX) KZX.hatFor(ctx, 'brad', hx, hy - 0.22 * S, 0.3 * S);
 
     if (pal.shades) {
       [-1, 1].forEach(function (side) {

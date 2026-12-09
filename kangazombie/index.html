@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="../xmas/kz-xmas.js"></script><!-- kzx: does nothing unless ?christmas=1 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#c4532b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1315,6 +1316,25 @@ KZ.THEME_ID = "kangazombie"; KZ.INLINE_ONLY = true; KZ.SPRITE_DATA = {"themes/ka
   KZ.selectTheme(); KZ.Progress.load();
   const game = KZ.Game(), renderer = KZ.Renderer(canvas);
   KZ.game = game; KZ.renderer = renderer;
+  if (window.KZX) {   // Christmas: reindeer for kangaroos, snow, hats
+    ['kangaroo', 'kangaroo_zombie'].forEach(k => {
+      KZ.SPRITES[k].enabled = false;
+      const sheet = KZX.reindeerSheet(k === 'kangaroo_zombie'), rects = [];
+      for (let i = 0; i < 10; i++) rects.push({ x: i * 320, y: 0, w: 320, h: 400 });
+      KZ.Sprites.img[k] = { sheet, rects }; KZ.Sprites.status[k] = 'ok';
+    });
+    const hats = { emu: [0.02, -0.965, 0.17], wombat: [0, -0.75, 0.5], koala: [0, -0.91, 0.34] };
+    Object.keys(hats).forEach(k => {
+      const cr = KZ.T.creatures[k], base = cr.draw, [x, y, w] = hats[k];
+      cr.draw = function (ctx, size, z, t) { ctx.save(); base.apply(this, arguments); ctx.restore(); KZX.hatFor(ctx, k + (z ? 'z' : ''), x * size, y * size, w * size); };
+    });
+    const scenery = KZ.scenery;
+    KZ.scenery = function (gm) {
+      const s = scenery.apply(this, arguments);
+      return Object.assign({}, s, { sky: ['#0d2a5c', '#2f6db0', '#cfe8ff'], sun: '#fff7c8', ground: ['#f6fbff', '#d3e6f7'], far: '#2f7a55' },
+        s.cliffs ? { cliffs: { face: ['#c9141f', '#a50f1a'], top: '#ffffff', grass: '#ffffff' } } : {});
+    };
+  }
   KZ.Sprites.load(); KZ.Audio.load();
   KZ.Input.attach(canvas, renderer);
   renderer.resize(); addEventListener('resize', renderer.resize);

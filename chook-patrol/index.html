@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="../xmas/kz-xmas.js"></script><!-- kzx: does nothing unless ?christmas=1 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Chook Patrol</title>
@@ -130,6 +131,10 @@ const littleKidsSet = v => { try { localStorage.setItem('kzArcade.littleKids', v
 
 /* ----------------------------- state ----------------------------- */
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+if (window.KZX) {
+  Object.assign(THEMES[0], { sky: ['#0d2a5c', '#a9d4f5'], hill: '#ffffff', grass: '#eef7ff', grass2: '#bcd9f2', dirt: '#e6eef8', barn: '#c9141f', sun: '#fff7c8' });
+  Object.assign(THEMES[1], { sky: ['#7a1228', '#ffc9a8'], hill: '#2f8a5a', grass: '#fff3f0', grass2: '#e8c9c9', dirt: '#f3e0d8', barn: '#1f7a40', sun: '#ffe9a8' });
+}
 const G = {
   phase: 'title', mode: store.get('mode', 'feed'), paused: false, sound: store.get('sound', true), themeIx: store.get('theme', 0) % THEMES.length,
   littleKids: littleKidsGet(), best: { feed: store.get('best.feed', 0), patrol: store.get('best.patrol', 0) },
@@ -593,6 +598,9 @@ function drawChook(c, carried) {
   const hop = Math.sin((c.hop || 0) * Math.PI) * 10;
   ctx.save(); ctx.translate(c.x, c.gy - c.z - hop); ctx.scale(sc * f * (1 + 0.12 * (c.hop || 0)), sc * (1 - 0.12 * (c.hop || 0)));
   const walk = c.state === 'run' || c.state === 'wander' ? Math.sin(c.step * 1.2) : 0;
+  if (window.KZX) {   // Christmas: gingerbread man instead of a chook
+    KZX.gingerbread(ctx, { key: c.body + c.wing, walk, peck, sit, flap, t: G.t, open: carried }); ctx.restore(); return;
+  }
   if (!sit) { olLine([[-3, -12], [-3 - walk * 5, 0], [-7 - walk * 5, 0]], '#ff9f1c', 2.5, 1.5); olLine([[5, -12], [5 + walk * 5, 0], [9 + walk * 5, 0]], '#ff9f1c', 2.5, 1.5); }
   const by = sit ? -8 : -20;
   ctx.beginPath(); ctx.moveTo(-14, by - 4); ctx.lineTo(-24, by - 22); ctx.lineTo(-18, by - 6); ctx.lineTo(-28, by - 14); ctx.lineTo(-16, by + 2); ctx.closePath(); olFill(c.wing, 3);   // tail
@@ -652,6 +660,7 @@ function drawPred(p) {
     circ(20, -38, 2.2); ctx.fillStyle = OL; ctx.fill(); ctx.strokeStyle = OL; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(14, grumpy ? -44 : -43); ctx.lineTo(24, grumpy ? -40 : -43); ctx.stroke();
     if (!p.carrying) { olLine([[2, -20], [4, -10]], '#ffc928', 3, 1.5); olLine([[-4, -20], [-4, -10]], '#ffc928', 3, 1.5); }
   }
+  if (window.KZX) { const h = p.kind === 'fox' ? [26, -45, 21] : p.kind === 'goanna' ? [31, -18, 17] : [17, -43, 19]; KZX.hatFor(ctx, p, h[0], h[1], h[2]); }
   ctx.restore();
   if (p.carrying && p.kind !== 'eagle') { const c = p.carrying; drawChook({ ...c, x: p.x + p.face * 30 * sc, gy: p.gy, z: 18 * sc, face: p.face, state: 'flutter' }, true); }
   if (wet) { ctx.fillStyle = '#6cd4ff'; for (let i = 0; i < 3; i++) { const t = (G.t * 2 + i / 3) % 1; circ(p.x + (i - 1) * 14 * sc, p.gy - p.z - 40 * sc + t * 34 * sc, 3 * sc); ctx.fill(); } }
